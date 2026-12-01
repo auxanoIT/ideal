@@ -1,6 +1,6 @@
 # Our Work gallery
 
-Public page: `/our-work`. Linked from Resources and the footer. Includes 36 approved photographs in four starter albums. The rack deployment album has 18 front and rear images; filenames retain the supplied rack identifiers (R07 and R08) and descriptions distinguish the view. `R08-.jpeg` has no complete rack identifier, so its export is named `ideal-solutions-data-centre-rack-row-rear.webp`. Original source photographs are unchanged. WebP exports omit EXIF metadata.
+Public page: `/our-work`. Linked from Resources and the footer. Includes 38 approved photographs in four starter albums. The rack deployment album has 18 front and rear images; filenames retain the supplied rack identifiers (R07 and R08) and descriptions distinguish the view. `R08-.jpeg` has no complete rack identifier, so its export is named `ideal-solutions-data-centre-rack-row-rear.webp`. Original source photographs are unchanged. WebP exports omit EXIF metadata.
 
 Each album also has its own indexable `/our-work/<album>` page with visible image captions and links to the original WebP files. The gallery index links to these pages, and both the index and album URLs carry image sitemap entries. These features help discovery but do not guarantee ranking or inclusion in Google Images.
 

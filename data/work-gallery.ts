@@ -12,6 +12,18 @@ export const starterGallery: GalleryAlbum[] = [
       photo("overhead-containment", "Technician working on overhead containment between data centre enclosures"),
       photo("raised-floor-inspection", "Technician accessing infrastructure beneath a raised floor"),
       photo("raised-floor-work", "Team member lifting floor panels beside data centre enclosures"),
+      {
+        src: "/image/our-work/data-centre-team-overhead-containment-01.webp",
+        alt: "Onsite team beside data centre rack enclosures and yellow overhead cable containment",
+        width: 1600,
+        height: 1200,
+      },
+      {
+        src: "/image/our-work/data-centre-team-overhead-containment-02.webp",
+        alt: "Second group photograph of the onsite team inside the data centre beneath overhead containment",
+        width: 1600,
+        height: 1200,
+      },
     ],
   },
   {
