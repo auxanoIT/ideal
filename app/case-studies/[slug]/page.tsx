@@ -246,7 +246,7 @@ export default async function CaseStudyPage({ params }: CaseStudyPageProps) {
                   width={1200}
                   height={800}
                   sizes="(min-width: 1024px) 48vw, 100vw"
-                  quality={80}
+                  quality={75}
                   className={styles.image}
                 />
               </figure>

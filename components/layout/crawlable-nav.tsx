@@ -31,63 +31,63 @@ export function CrawlableNav({
       <ul>
         {/* ── Static pages ─────────────────────────────────── */}
         <li>
-          <Link href="/">Home</Link>
+          <Link prefetch={false} href="/">Home</Link>
         </li>
         <li>
-          <Link href="/services">Solutions</Link>
+          <Link prefetch={false} href="/services">Solutions</Link>
         </li>
         <li>
-          <Link href="/about">About</Link>
+          <Link prefetch={false} href="/about">About</Link>
         </li>
         <li>
-          <Link href="/blog">Blog</Link>
+          <Link prefetch={false} href="/blog">Blog</Link>
         </li>
         <li>
-          <Link href="/case-studies">Case Studies</Link>
+          <Link prefetch={false} href="/case-studies">Case Studies</Link>
         </li>
         <li>
-          <Link href="/resources">Resources</Link>
+          <Link prefetch={false} href="/resources">Resources</Link>
         </li>
         <li>
-          <Link href="/careers">Careers</Link>
+          <Link prefetch={false} href="/careers">Careers</Link>
         </li>
         <li>
-          <Link href="/book-consultation">Book Consultation</Link>
+          <Link prefetch={false} href="/book-consultation">Book Consultation</Link>
         </li>
         <li>
-          <Link href="/technology-security-checklist">
+          <Link prefetch={false} href="/technology-security-checklist">
             Technology Security Checklist
           </Link>
         </li>
         <li>
-          <Link href="/terms">Terms</Link>
+          <Link prefetch={false} href="/terms">Terms</Link>
         </li>
 
         {/* ── Service pages ────────────────────────────────── */}
         {services.map((service) => (
           <li key={service.slug}>
-            <Link href={`/services/${service.slug}`}>{service.title}</Link>
+            <Link prefetch={false} href={`/services/${service.slug}`}>{service.title}</Link>
           </li>
         ))}
 
         {/* ── Industry pages ───────────────────────────────── */}
         {industries.map((industry) => (
           <li key={industry.href}>
-            <Link href={industry.href}>{industry.title}</Link>
+            <Link prefetch={false} href={industry.href}>{industry.title}</Link>
           </li>
         ))}
 
         {/* ── Case study pages ─────────────────────────────── */}
         {caseStudies.map((cs) => (
           <li key={cs.slug}>
-            <Link href={`/case-studies/${cs.slug}`}>{cs.title}</Link>
+            <Link prefetch={false} href={`/case-studies/${cs.slug}`}>{cs.title}</Link>
           </li>
         ))}
 
         {/* ── Blog post pages ──────────────────────────────── */}
         {blogSlugs.map((slug) => (
           <li key={slug}>
-            <Link href={`/blog/${slug}`}>{slug}</Link>
+            <Link prefetch={false} href={`/blog/${slug}`}>{slug}</Link>
           </li>
         ))}
       </ul>

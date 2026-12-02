@@ -49,7 +49,7 @@ export function SiteFooter({ columns, settings }: SiteFooterProps) {
             </a>
           </div>
           <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/book-consultation" className="rounded-none bg-[#F2A900] text-[#252B33] shadow-none">
+            <ButtonLink href="/book-consultation" className="rounded-none bg-[#F2A900] !text-[#252B33] shadow-none">
               Discuss Your Requirements
             </ButtonLink>
           </div>

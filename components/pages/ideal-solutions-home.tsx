@@ -15,34 +15,52 @@ export function IdealSolutionsHome() {
   const reduceMotion = useReducedMotion();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(false);
+  const [videoEnabled, setVideoEnabled] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const update = () => setVideoEnabled(desktop.matches && !connection?.saveData);
+    update();
+    desktop.addEventListener("change", update);
+    return () => desktop.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (reduceMotion || paused) video.pause();
+    if (reduceMotion || paused || !videoEnabled) video.pause();
     else void video.play().catch(() => undefined);
-  }, [reduceMotion, paused]);
+  }, [reduceMotion, paused, videoEnabled]);
 
   return (
     <div className="ideal-home-opening">
       <section className="ideal-video-hero" aria-labelledby="ideal-hero-title">
+        <Image
+          src="/image/ideal-home-hero-poster.webp"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
         <video
           ref={videoRef}
           className="ideal-video-hero__video"
-          src={VIDEO_URL}
-          autoPlay={!reduceMotion}
+          src={videoEnabled && !reduceMotion ? VIDEO_URL : undefined}
+          autoPlay={videoEnabled && !reduceMotion}
           muted
           loop
           playsInline
-          poster="https://res.cloudinary.com/dnqn2cs4e/video/upload/so_0/idealsolution_krfs3x.jpg"
-          preload="metadata"
+          poster="/image/ideal-home-hero-poster.webp"
+          preload="none"
           aria-hidden="true"
         />
         <div className="ideal-video-hero__shade" aria-hidden="true" />
         <Container className="ideal-video-hero__container">
           <motion.div
             className="ideal-video-hero__content"
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
           >
@@ -101,7 +119,7 @@ export function IdealSolutionsHome() {
             </Link>
           </motion.div>
         </Container>
-        {!reduceMotion && (
+        {videoEnabled && !reduceMotion && (
           <button
             type="button"
             className="ideal-video-hero__playback"
@@ -117,7 +135,7 @@ export function IdealSolutionsHome() {
       <section className="ideal-hero-intro" aria-labelledby="ideal-intro-title">
         <div className="ideal-hero-intro__image">
           <Image
-            src="/image/ideal-solutions-data-centre-infrastructure-support.png"
+            src="/image/ideal-solutions-data-centre-infrastructure-support.webp"
             alt="Technician inspecting organised racks and cabling in a data centre"
             fill
             sizes="(min-width: 768px) 65vw, 100vw"

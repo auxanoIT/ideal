@@ -61,6 +61,7 @@ export default async function HomePage() {
         ]}
       />
       <IdealSolutionsHome />
+      <div className="home-deferred-sections">
       {originalHero?.metrics.length ? <HeroMetricStrip metrics={originalHero.metrics} /> : null}
       <PartnerLogoMarquee />
       <SectionRenderer
@@ -74,6 +75,7 @@ export default async function HomePage() {
         testimonials={testimonials}
         faqs={faqs}
       />
+      </div>
     </>
   );
 }

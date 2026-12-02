@@ -45,6 +45,12 @@ body {
   background: #faf7f0;
 }
 
+/* Let the browser defer layout and paint for long homepage sections until near view. */
+.home-deferred-sections > section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 800px;
+}
+
 h1,
 h2,
 h3,

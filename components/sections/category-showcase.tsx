@@ -23,6 +23,16 @@ type CategoryShowcaseProps = {
 export function CategoryShowcase({ section }: CategoryShowcaseProps) {
   const shouldReduceMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
+  const videoContainer = useRef<HTMLDivElement>(null);
+  const [videoVisible, setVideoVisible] = useState(false);
+
+  useEffect(() => {
+    const element = videoContainer.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => setVideoVisible(entry.isIntersecting), { rootMargin: "200px" });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [activeIndex]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const hasSelectedTabRef = useRef(false);
   const tabsId = useId();
@@ -173,16 +183,17 @@ export function CategoryShowcase({ section }: CategoryShowcaseProps) {
               </article>
 
               <div className="relative min-h-[18rem] bg-[#e6e4df] lg:min-h-[30rem]">
-                <div className="relative h-full min-h-[18rem]">
+                <div ref={videoContainer} className="relative h-full min-h-[18rem]">
                   <video
                     key={activeVideoPublicId}
-                    src={activeVideoUrl}
-                    autoPlay
+                    src={videoVisible && !shouldReduceMotion ? activeVideoUrl : undefined}
+                    poster={activeVideoUrl?.replace(/\.mp4$/, ".jpg")}
+                    autoPlay={!shouldReduceMotion}
                     disablePictureInPicture
                     loop
                     muted
                     playsInline
-                    preload="auto"
+                    preload="none"
                     onEnded={handleVideoReady}
                     onCanPlay={handleVideoReady}
                     onLoadedData={handleVideoReady}

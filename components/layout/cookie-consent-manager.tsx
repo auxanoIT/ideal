@@ -82,11 +82,10 @@ export function CookieConsentManager() {
       </>
     );
   }
-  if (consent === undefined || dismissed) return <GoogleAnalytics />;
+  if (consent === undefined || dismissed) return null;
 
   return (
     <>
-      <GoogleAnalytics />
       <div className="fixed inset-x-0 bottom-0 z-50 px-4 pb-4 sm:px-6 sm:pb-6">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 rounded-lg border border-white/12 bg-[#252B33] p-5 text-white shadow-[0_24px_80px_rgba(11,18,32,0.28)] sm:flex-row sm:items-center sm:justify-between">
           <div className="max-w-3xl">

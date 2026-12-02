@@ -217,10 +217,11 @@ export function PartnerLogoMarquee({ staticDisplay = false }: { staticDisplay?: 
                   type="button"
                   aria-label={`Show partner logo page ${index + 1}`}
                   onClick={() => goToMobilePage(index)}
-                  className={`h-2 rounded-full transition ${
-                    index === activePage ? "w-7 bg-white" : "w-2 bg-white/35"
-                  }`}
-                />
+                  aria-current={index === activePage ? "true" : undefined}
+                  className="flex h-11 w-11 items-center justify-center"
+                >
+                  <span aria-hidden="true" className={`h-2 rounded-full transition ${index === activePage ? "w-7 bg-white" : "w-2 bg-white/35"}`} />
+                </button>
               ))}
             </div>
           ) : null}
