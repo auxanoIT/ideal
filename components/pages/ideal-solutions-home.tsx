@@ -44,7 +44,7 @@ export function IdealSolutionsHome() {
           sizes="100vw"
           className="object-cover"
         />
-        <video
+        {videoEnabled && !reduceMotion && <video
           ref={videoRef}
           className="ideal-video-hero__video"
           src={videoEnabled && !reduceMotion ? VIDEO_URL : undefined}
@@ -52,10 +52,9 @@ export function IdealSolutionsHome() {
           muted
           loop
           playsInline
-          poster="/image/ideal-home-hero-poster.webp"
           preload="none"
           aria-hidden="true"
-        />
+        />}
         <div className="ideal-video-hero__shade" aria-hidden="true" />
         <Container className="ideal-video-hero__container">
           <motion.div
