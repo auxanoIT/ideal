@@ -10,7 +10,7 @@ import { resolveSearchCopy } from '@/lib/seo-copy';
 import type { ServiceNavMedia } from '@/lib/types';
 import styles from './production-service-page.module.css';
 import { resourceClusterForHref } from '@/data/service-resource-clusters';
-import { getBlogPostsByRelatedService } from '@/lib/content';
+import { getBlogPostsByRelatedService, getSiteSettings } from '@/lib/content';
 import { RelatedServiceResources } from './related-service-resources';
 
 // Keep every content section focused on delivery, without inline cross-selling.
@@ -35,13 +35,16 @@ function Body({lines}: {lines:string[]}) {
 
 export async function ProductionServicePage({page,images=[]}: {page:ProductionService;images?:ServiceNavMedia[]}) {
   const cluster = resourceClusterForHref(page.href);
-  const relatedPosts = cluster ? await getBlogPostsByRelatedService(cluster.value) : [];
+  const [relatedPosts, settings] = await Promise.all([
+    cluster ? getBlogPostsByRelatedService(cluster.value) : Promise.resolve([]),
+    getSiteSettings(),
+  ]);
   const crumbs=[{name:'Home',href:'/'},{name:'Solutions',href:'/services'},{name:page.parentTitle,href:page.parentHref},{name:page.hero.title,href:page.href}];
   // Existing assets are illustrative, never presented as verified customer work.
   const visuals=productionSectionImages(page,images);
   return <div className={styles.page}>
     <JsonLd data={[{'@context':'https://schema.org','@type':'Service',name:page.hero.title,description:page.description,url:absoluteUrl(page.href),provider:{'@id':`${absoluteUrl('/')}#organization`},areaServed:{'@type':'Country',name:'Nigeria'}},{'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map((crumb,index)=>({'@type':'ListItem',position:index+1,name:crumb.name,item:absoluteUrl(crumb.href)}))}]} />
-    <SubserviceHero title={page.hero.title} description={page.hero.description} image={page.image} parent={{title:page.parentTitle,href:page.parentHref}} href={page.href} copy={page.hero} introduction={page.intro} enquiryUrl={enquiryHref(page.hero.title)} />
+    <SubserviceHero title={page.hero.title} description={page.hero.description} image={page.image} parent={{title:page.parentTitle,href:page.parentHref}} href={page.href} copy={page.hero} introduction={page.intro} enquiryUrl={enquiryHref(page.hero.title)} phone={settings.phone} />
     <SubserviceSectionNav title={page.hero.title} sections={page.sections.map(({id,navLabel})=>({id,navLabel}))} />
     <div className={styles.sections}>{page.sections.map((section,index)=>{
       const image=visuals[index%visuals.length];

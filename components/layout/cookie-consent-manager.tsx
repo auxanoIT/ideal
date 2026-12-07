@@ -6,25 +6,16 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { TawkChat } from "@/components/layout/tawk-chat";
+import { ContactIntentTracking } from "@/components/layout/contact-intent-tracking";
+import { ANALYTICS_CONSENT_KEY, hasAnalyticsConsent } from "@/lib/analytics-consent";
 
-const CONSENT_KEY = "ideal_solutions_cookie_consent";
+const CONSENT_KEY = ANALYTICS_CONSENT_KEY;
 const CONSENT_MAX_AGE = 60 * 60 * 24 * 365;
 type CookieConsent = "accepted";
 
 function persistConsent(value: CookieConsent) {
   window.localStorage.setItem(CONSENT_KEY, value);
   document.cookie = `${CONSENT_KEY}=${value}; Max-Age=${CONSENT_MAX_AGE}; Path=/; SameSite=Lax`;
-}
-
-function readConsent(): CookieConsent | null {
-  const stored = window.localStorage.getItem(CONSENT_KEY);
-  if (stored === "accepted") return stored;
-
-  const cookieValue = document.cookie
-    .split("; ")
-    .find((cookie) => cookie.startsWith(`${CONSENT_KEY}=`))
-    ?.split("=")[1];
-  return cookieValue === "accepted" ? cookieValue : null;
 }
 
 function GoogleAnalytics() {
@@ -46,6 +37,7 @@ function TrackingScripts() {
 
   return (
     <>
+      <ContactIntentTracking />
       {clarityId ? (
         <Script id="clarity" strategy="lazyOnload">
           {`(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "${clarityId}");`}
@@ -66,7 +58,7 @@ export function CookieConsentManager() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
-    queueMicrotask(() => setConsent(readConsent()));
+    queueMicrotask(() => setConsent(hasAnalyticsConsent() ? "accepted" : null));
   }, []);
 
   function handleAccept() {

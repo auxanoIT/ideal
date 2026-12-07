@@ -44,7 +44,7 @@ export function SiteFooter({ columns, settings }: SiteFooterProps) {
             <a href={`mailto:${settings.email}`} className="inline-flex min-h-11 items-center transition hover:text-white">
               {settings.email}
             </a>
-            <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} className="inline-flex min-h-11 items-center transition hover:text-white">
+            <a href={`tel:${settings.phone.replace(/[^+\d]/g, "")}`} data-contact-method="phone" data-contact-source="footer" className="inline-flex min-h-11 items-center transition hover:text-white">
               {settings.phone}
             </a>
           </div>
@@ -64,7 +64,7 @@ export function SiteFooter({ columns, settings }: SiteFooterProps) {
               <ul className="mt-4 space-y-1">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className="inline-flex min-h-11 items-center text-sm text-white/72 transition hover:text-white">
+                    <Link href={link.href} data-contact-method={link.href.startsWith("tel:") ? "phone" : undefined} data-contact-source="footer" className="inline-flex min-h-11 items-center text-sm text-white/72 transition hover:text-white">
                       {link.label}
                     </Link>
                   </li>

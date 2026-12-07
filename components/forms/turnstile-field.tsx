@@ -30,6 +30,17 @@ export function TurnstileField({ onVerify, onError, resetKey = 0 }: TurnstileFie
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const containerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
+  const callbacksRef = useRef({ onVerify, onError });
+  const previousResetKey = useRef(resetKey);
+
+  useEffect(() => {
+    callbacksRef.current = { onVerify, onError };
+  }, [onVerify, onError]);
+
+  const handleError = useCallback(() => {
+    callbacksRef.current.onVerify("");
+    callbacksRef.current.onError?.();
+  }, []);
 
   const renderWidget = useCallback(() => {
     if (!siteKey || !containerRef.current || !window.turnstile || widgetIdRef.current) {
@@ -38,14 +49,11 @@ export function TurnstileField({ onVerify, onError, resetKey = 0 }: TurnstileFie
 
     widgetIdRef.current = window.turnstile.render(containerRef.current, {
       sitekey: siteKey,
-      callback: onVerify,
-      "expired-callback": () => onVerify(""),
-      "error-callback": () => {
-        onVerify("");
-        onError?.();
-      },
+      callback: (token) => callbacksRef.current.onVerify(token),
+      "expired-callback": () => callbacksRef.current.onVerify(""),
+      "error-callback": handleError,
     });
-  }, [onError, onVerify, siteKey]);
+  }, [handleError, siteKey]);
 
   useEffect(() => {
     renderWidget();
@@ -59,11 +67,14 @@ export function TurnstileField({ onVerify, onError, resetKey = 0 }: TurnstileFie
   }, [renderWidget]);
 
   useEffect(() => {
+    // Callback changes during typing must neither recreate nor reset the widget.
+    if (previousResetKey.current === resetKey) return;
+    previousResetKey.current = resetKey;
     if (widgetIdRef.current && window.turnstile) {
-      onVerify("");
+      callbacksRef.current.onVerify("");
       window.turnstile.reset(widgetIdRef.current);
     }
-  }, [onVerify, resetKey]);
+  }, [resetKey]);
 
   if (!siteKey) {
     return null;
@@ -76,8 +87,9 @@ export function TurnstileField({ onVerify, onError, resetKey = 0 }: TurnstileFie
         strategy="afterInteractive"
         onLoad={renderWidget}
         onReady={renderWidget}
+        onError={handleError}
       />
-      <div ref={containerRef} />
+      <div ref={containerRef} data-testid="turnstile-widget" />
     </>
   );
 }
