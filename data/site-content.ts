@@ -2,6 +2,7 @@ import { operationalAdvantageSection } from "@/data/operational-advantage";
 import { homeProjectCta } from "@/data/home-project-cta";
 import { servicePillars } from "@/data/service-pillars";
 import { industryProfiles as footerIndustries } from "@/data/industry-catalog";
+import { idealWhatsappNumber } from "@/data/ideal-contact";
 import type {
   BlogPost,
   EstimatorConfig,
@@ -28,8 +29,8 @@ export const siteSettings: SiteSettings = {
     "21, Abeokuta Street, Off Obasa Street, Oba Akran Avenue, Ikeja, Lagos",
   city: "Lagos",
   country: "Nigeria",
-  whatsappSales: process.env.NEXT_PUBLIC_SALES_WHATSAPP ?? "+2348062218546",
-  whatsappSupport: process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? "+2348062218546",
+  whatsappSales: process.env.NEXT_PUBLIC_SALES_WHATSAPP ?? idealWhatsappNumber,
+  whatsappSupport: process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP ?? idealWhatsappNumber,
   hubspotMeetingUrl:
     process.env.IDEALSOLUTIONS_HUBSPOT_MEETINGS_URL ?? "",
 };

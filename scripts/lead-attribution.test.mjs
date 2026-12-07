@@ -27,6 +27,8 @@ function harness(initialUrl = 'https://example.com/contact') {
         if (name === '@/lib/lead-attribution') return load('lib/lead-attribution.ts');
         if (name === '@/lib/seo') return { buildMetadata: () => ({}) };
         if (name === '@/lib/utils') return { absoluteUrl: path => path };
+        if (name === '@/lib/content') return { getSiteSettings: async () => ({ phone: '08050274481' }) };
+        if (name === '@/data/ideal-contact') return load('data/ideal-contact.ts');
         if (name === '@/data/subservice-production') return { productionServices: [
           { hero: { title: 'Smart Hands' }, sections: [{ navLabel: 'Support' }] },
         ] };

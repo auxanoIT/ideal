@@ -17,6 +17,9 @@ function harness(context, fetch, gtag = 'record', attributeContactRedirect = fal
   let timerId = 0;
   const nav = navigation();
   const browser = nav.browser;
+  let consent = 'accepted';
+  const document = { cookie: '' };
+  browser.localStorage = { getItem: () => consent };
   browser.gtag = gtag === 'record' ? (...args) => events.push(args) : gtag ?? undefined;
   let active;
   let cursor = 0;
@@ -62,6 +65,7 @@ function harness(context, fetch, gtag = 'record', attributeContactRedirect = fal
         return require(name);
       },
       window: browser,
+      document,
       setTimeout: (callback, delay) => { delays.push(delay); timers.set(++timerId, { callback, at: now + delay }); return timerId; },
       clearTimeout: id => timers.delete(id),
       Date: class extends Date { static now() { return now; } },
@@ -118,6 +122,9 @@ function harness(context, fetch, gtag = 'record', attributeContactRedirect = fal
   return {
     ...instance(),
     events,
+    consent(value) { consent = value; },
+    cookie(value) { document.cookie = value; },
+    blockStorage() { browser.localStorage.getItem = () => { throw new Error('Storage blocked'); }; },
     navigation: nav,
     contactRedirect(destination = '/book-consultation#project-enquiry') {
       nav.navigate('/contact');
@@ -136,6 +143,39 @@ function harness(context, fetch, gtag = 'record', attributeContactRedirect = fal
     tick() { if (timers.size) advance(Math.max(0, Math.min(...[...timers.values()].map(timer => timer.at)) - now)); },
   };
 }
+
+test('successful submission without analytics consent never queues or sends a lead', async () => {
+  const h = harness('consultation', async () => Response.json({ ok: true }));
+  h.consent(null);
+  await h.submit();
+  assert.equal(h.message().props.role, 'status');
+  assert.equal(h.events.length, 0);
+  assert.equal(h.timerCount(), 0);
+  h.consent('accepted'); h.advance(60_000);
+  assert.equal(h.events.length, 0, 'later consent cannot track the earlier submission');
+  await h.submit();
+  assert.equal(h.events.length, 1, 'a new consented submission is tracked');
+});
+
+test('removing consent discards queued leads even if gtag later becomes available', () => {
+  const h = harness('contact', async () => Response.json({ ok: true }), null);
+  h.track('contact');
+  h.consent(null); h.loadAnalytics(); h.tick();
+  assert.equal(h.events.length, 0);
+  assert.equal(h.timerCount(), 0);
+  h.consent('accepted'); h.advance(60_000);
+  assert.equal(h.events.length, 0);
+});
+
+test('restricted storage uses the existing exact consent cookie and otherwise fails closed', () => {
+  const h = harness('contact', async () => Response.json({ ok: true }));
+  h.blockStorage(); h.track('contact');
+  assert.equal(h.events.length, 0);
+  h.cookie('ideal_solutions_cookie_consent=accepted-extra'); h.track('contact');
+  assert.equal(h.events.length, 0);
+  h.cookie('other=value;ideal_solutions_cookie_consent=accepted'); h.track('contact');
+  assert.equal(h.events.length, 1);
+});
 
 for (const context of ['consultation', 'contact']) {
   test(`successful ${context}: one event, inline success, and later submissions allowed`, async () => {

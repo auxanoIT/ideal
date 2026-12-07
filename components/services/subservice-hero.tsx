@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { subserviceHeroCopy } from "@/data/subservice-hero-copy";
+import { idealWhatsappHref } from "@/data/ideal-contact";
 import styles from "./subservice-hero.module.css";
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
   copy?: { title: string; description: string; cta: string };
   introduction?: { title: string; cards: { title: string; body: string }[] };
   enquiryUrl?: string;
+  phone?: string;
 };
 
 // Provisional editorial highlights, not numerical performance claims.
@@ -27,11 +29,12 @@ const highlights = [
   { title: "Next steps", body: "Identify outstanding items and the information needed to move forward." },
 ];
 
-export function SubserviceHero({ title, description, image, href, copy: overrideCopy, introduction, enquiryUrl = '/book-consultation' }: Props) {
+export function SubserviceHero({ title, description, image, href, copy: overrideCopy, introduction, enquiryUrl = '/book-consultation', phone }: Props) {
   const [paused, setPaused] = useState(false);
   const suppliedCopy = overrideCopy ?? subserviceHeroCopy[href.split("/").at(-1)!];
   const words = (suppliedCopy?.title ?? title).split(" ");
   const split = Math.ceil(words.length / 2);
+  const dialNumber = phone?.replace(/[^+\d]/g, "");
   return <div className={styles.wrapper}>
     <section className={styles.hero} aria-labelledby="subservice-title">
       <div className={styles.media}><Image src={image.src} alt={image.alt} fill priority sizes="100vw" quality={85} className={styles.image} /></div>
@@ -43,6 +46,8 @@ export function SubserviceHero({ title, description, image, href, copy: override
       <div className={styles.action}>
        
         <Link href={enquiryUrl} className={styles.cta}>{suppliedCopy?.cta ?? "Discuss Your Project"} </Link>
+        {dialNumber && /^\+?\d{7,15}$/.test(dialNumber) && <a href={`tel:${dialNumber}`} data-contact-method="phone" data-contact-source="service_hero" className={styles.phone}>Call {phone}</a>}
+        <a href={idealWhatsappHref} target="_blank" rel="noopener noreferrer" data-contact-method="whatsapp" data-contact-source="service_hero" className={styles.phone}>WhatsApp Ideal Solutions</a>
       </div>
     </section>
     <section className={styles.highlights} aria-labelledby="subservice-highlights-title">

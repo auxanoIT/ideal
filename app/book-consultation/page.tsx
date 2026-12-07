@@ -14,6 +14,8 @@ import { buildMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/utils";
 import styles from "./appointment.module.css";
 import { productionServices } from "@/data/subservice-production";
+import { getSiteSettings } from "@/lib/content";
+import { idealWhatsappHref } from "@/data/ideal-contact";
 
 export const metadata = buildMetadata({
   title: "Book a Data Centre Infrastructure Consultation | Ideal Solutions",
@@ -54,6 +56,8 @@ export default async function BookConsultationPage({ searchParams }: { searchPar
   const sectionName = typeof query.section === "string" ? query.section : undefined;
   const service = productionServices.find(page => page.hero.title === serviceName);
   const section = service?.sections.find(item => item.navLabel === sectionName);
+  const settings = await getSiteSettings();
+  const dialNumber = settings.phone.replace(/[^+\d]/g, "");
   return (
     <div className={styles.page}>
       <JsonLd
@@ -102,15 +106,17 @@ export default async function BookConsultationPage({ searchParams }: { searchPar
 
             <div className="relative flex min-h-0 xl:min-h-[42rem] flex-col justify-center px-4 py-6 sm:px-8 sm:py-10 xl:min-h-[45rem] lg:px-12">
               <h1 className="mt-5 max-w-3xl text-balance text-[clamp(1.9rem,7vw,2.5rem)] font-semibold leading-tight tracking-[-0.055em] text-[var(--color-ink)] sm:text-5xl lg:text-6xl">
-                Let&apos;s Plan the Right Infrastructure Support for Your
-                Environment.
+                Discuss Your Infrastructure Project
               </h1>
               <p className="mt-6 max-w-2xl text-base leading-8 text-[#555b63] sm:text-lg">
-                Whether you are planning a deployment, expanding network
-                infrastructure, supporting a remote engineering team or
-                improving an existing environment, Ideal Solutions helps you
-                define the right execution path.
+                Tell us the service, location and timeline. Our team will review
+                your requirements and confirm the next step.
               </p>
+              <div className="mt-6 flex flex-wrap items-center gap-4">
+                <a href="#project-enquiry" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#f2a900] px-6 py-3 text-sm font-semibold text-[#252b33] hover:bg-[#ffc23d] focus-visible:outline-2 focus-visible:outline-offset-4">Go to enquiry form</a>
+                {/^\+?\d{7,15}$/.test(dialNumber) && <a href={`tel:${dialNumber}`} data-contact-method="phone" data-contact-source="consultation" className="inline-flex min-h-12 items-center px-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">Call {settings.phone}</a>}
+                <a href={idealWhatsappHref} target="_blank" rel="noopener noreferrer" data-contact-method="whatsapp" data-contact-source="consultation" className="inline-flex min-h-12 items-center px-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4">WhatsApp Ideal Solutions</a>
+              </div>
 
               <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-4">
                 {stats.map((stat) => {

@@ -1,11 +1,18 @@
+import { hasAnalyticsConsent } from "@/lib/analytics-consent";
+
 type FormName = "contact" | "consultation";
+type ContactParameters = {
+  contact_method: "phone" | "whatsapp";
+  contact_source: "service_hero" | "consultation" | "footer";
+  service_category: "server_installation" | "structured_cabling" | "data_centre" | "consultation" | "other";
+};
 
 declare global {
   interface Window {
     gtag?: (
       command: "event",
-      eventName: "generate_lead",
-      parameters: { form_name: FormName; currency: "NGN" },
+      eventName: "generate_lead" | "contact_click",
+      parameters: { form_name: FormName; currency: "NGN" } | ContactParameters,
     ) => void;
   }
 }
@@ -36,8 +43,10 @@ function flush() {
   flushing = true;
   try {
     expire();
+    if (!hasAnalyticsConsent()) pending.length = 0;
     if (typeof window.gtag === "function") {
       while (pending.length) {
+        if (!hasAnalyticsConsent()) { pending.length = 0; break; }
         expire();
         const entry = pending.shift();
         if (!entry) break;
@@ -68,6 +77,9 @@ function flush() {
 
 export function trackLead(formName: FormName) {
   try {
+    // A later consent choice must not retroactively track an earlier submission.
+    // A leftover gtag function is not evidence of the visitor's consent.
+    if (!hasAnalyticsConsent()) return;
     expire();
     // Drop the newest event on overflow; preserve already queued submissions.
     if (pending.length >= MAX_QUEUE_SIZE) return;
