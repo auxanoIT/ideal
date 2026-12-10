@@ -79,11 +79,17 @@ The Ideal Solutions Team
 ## Failure handling and verification
 
 The website consultation/contact endpoint now attempts a plain-text copy to
-`info@idealsolutions.com.ng` alongside every HubSpot submission. This requires
+`ask@idealsolutions.com.ng` alongside every HubSpot submission. This requires
 `RESEND_API_KEY` and `IDEALSOLUTIONS_RESEND_FROM_EMAIL` in the production hosting
 environment, with a verified Resend sender. The official recipient is explicit
 and does not depend on the fallback recipient setting. Other lead endpoints
 retain their existing delivery behaviour.
+
+The user selected `ask@idealsolutions.com.ng` on 2026-12-10. A manual Zoho
+test to this address was delivered and received in `elijaho@auxanosolutions.net`.
+This confirms mailbox routing; website delivery still requires the Resend
+configuration below. Use `Ideal Solutions <ask@idealsolutions.com.ng>` as the
+Resend sender after domain verification. Keep the API key in hosting secrets.
 
 If either primary destination accepts the enquiry, the endpoint returns success.
 An official-email failure is logged without customer details. If both primary

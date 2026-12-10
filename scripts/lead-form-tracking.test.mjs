@@ -451,7 +451,13 @@ for (const scenario of ['invalid-token', 'expired-token', 'provider-rejection', 
           'error-codes': token === 'expired-token' ? ['timeout-or-duplicate'] : ['invalid-input-response'] });
       }
       if (scenario === 'network-failure') throw new Error('Offline');
-      if (url.includes('api.resend.com')) return Response.json({}, { status: scenario === 'fallback-success' ? 200 : 503 });
+      if (url.includes('api.resend.com')) {
+        const email = JSON.parse(init.body);
+        if (email.subject === 'Ideal Solutions website enquiry') {
+          assert.equal(email.to, 'ask@idealsolutions.com.ng');
+        }
+        return Response.json({}, { status: scenario === 'fallback-success' ? 200 : 503 });
+      }
       assert.ok(url.includes('api.hsforms.com'));
       return Response.json({}, { status: scenario === 'success' ? 200 : 503 });
     }, null, undefined, {
@@ -468,6 +474,9 @@ for (const scenario of ['invalid-token', 'expired-token', 'provider-rejection', 
     if (scenario.endsWith('token')) {
       assert.equal(calls.length, 1);
       assert.match(h.message().props.children, /Bot verification failed/);
+    } else {
+      assert.ok(calls.some(url => url.includes('api.hsforms.com')));
+      assert.ok(calls.some(url => url.includes('api.resend.com')));
     }
   });
 }

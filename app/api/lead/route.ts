@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         parsed.data.context === "consultation" ? consultationHubSpotSubscriptionTypeId() : undefined,
       ),
     }),
-    sendFallbackEmail("Ideal Solutions website enquiry", emailLines, "info@idealsolutions.com.ng"),
+    sendFallbackEmail("Ideal Solutions website enquiry", emailLines, "ask@idealsolutions.com.ng"),
   ]);
 
   if (!officialEmailSuccess) {
