@@ -133,9 +133,9 @@ export function getRequestIpAddress(request: Request) {
   );
 }
 
-export async function sendFallbackEmail(subject: string, lines: string[]) {
+export async function sendFallbackEmail(subject: string, lines: string[], recipient?: string) {
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.IDEALSOLUTIONS_LEAD_FALLBACK_EMAIL;
+  const to = recipient ?? process.env.IDEALSOLUTIONS_LEAD_FALLBACK_EMAIL;
   const from = process.env.IDEALSOLUTIONS_RESEND_FROM_EMAIL;
 
   if (!apiKey || !to || !from) {

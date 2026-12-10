@@ -42,6 +42,17 @@ test('consultation delivery uses its own form and handles provider failures', as
     return new Response('{}', { status: 200 });
   };
   assert.equal(await sendFallbackEmail('Test', ['<b>literal customer input</b>']), true);
+  delete process.env.IDEALSOLUTIONS_LEAD_FALLBACK_EMAIL;
+  globalThis.fetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    assert.equal(body.to, 'info@idealsolutions.com.ng');
+    assert.equal(body.from, 'test@example.com');
+    assert.equal(body.text, 'Website enquiry');
+    return new Response('{}', { status: 200 });
+  };
+  assert.equal(await sendFallbackEmail('Enquiry', ['Website enquiry'], 'info@idealsolutions.com.ng'), true);
+  delete process.env.RESEND_API_KEY;
+  assert.equal(await sendFallbackEmail('Enquiry', ['Website enquiry'], 'info@idealsolutions.com.ng'), false);
   for (const invalid of ['', 'invalid', '0', '-1', '1.2']) {
     process.env.IDEALSOLUTIONS_HUBSPOT_SUBSCRIPTION_TYPE_ID = invalid;
     assert.deepEqual(buildHubSpotConsentOptions().consent.communications, []);

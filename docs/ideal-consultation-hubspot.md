@@ -78,6 +78,18 @@ The Ideal Solutions Team
 
 ## Failure handling and verification
 
+The website consultation/contact endpoint now attempts a plain-text copy to
+`info@idealsolutions.com.ng` alongside every HubSpot submission. This requires
+`RESEND_API_KEY` and `IDEALSOLUTIONS_RESEND_FROM_EMAIL` in the production hosting
+environment, with a verified Resend sender. The official recipient is explicit
+and does not depend on the fallback recipient setting. Other lead endpoints
+retain their existing delivery behaviour.
+
+If either primary destination accepts the enquiry, the endpoint returns success.
+An official-email failure is logged without customer details. If both primary
+destinations fail, the configured fallback email is attempted. Provider acceptance
+does not establish inbox receipt. Verify the official mailbox with a labelled test.
+
 HubSpot failures, including network errors and timeouts, use the existing
 Resend fallback. Configure `RESEND_API_KEY`, `IDEALSOLUTIONS_RESEND_FROM_EMAIL`
 (verified sender), and `IDEALSOLUTIONS_LEAD_FALLBACK_EMAIL` securely in hosting.
